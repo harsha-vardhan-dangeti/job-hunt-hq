@@ -6,7 +6,8 @@ A private tracker for a Backend + AI / Forward Deployed Engineer job hunt. Next.
 Router, Supabase, no client-side framework beyond React. Built to run on Vercel's free tier
 and to be written to by a scheduled agent over a small REST API.
 
-Ships with a snapshot of 74 tracked roles in `seed/jobs.json`.
+`seed/` holds a dozen made-up roles at fictional companies (Contoso, Fabrikam, Northwind…),
+so the read-only mode has something to show. Real data lives only in Supabase.
 
 ---
 
@@ -48,15 +49,16 @@ supabase db push
 
 Redeploy so they take effect.
 
-**6. Import the 74 rows.** Once:
+**6. Optional: import the sample rows.** To try the app with the made-up roles in `seed/`:
 
 ```bash
 curl -X POST https://<your-app>.vercel.app/api/seed \
   -H "Authorization: Bearer $AGENT_TOKEN"
 ```
 
-It replies `{"imported":74}`. Re-running it is safe — existing rows are left alone and it
-replies with how many new rows it added (`0`).
+It replies `{"imported":12}`. Re-running it is safe — existing rows are left alone and it
+replies with how many new rows it added (`0`). Skip this for a real search: the agent adds
+roles itself.
 
 **7. Open the site** and sign in (see *Signing in* below).
 
@@ -100,7 +102,7 @@ npm run dev
 `supabase start` prints the local API URL and secret key; `supabase status` shows them again.
 Or point `.env.local` at your hosted project instead.
 
-With no Supabase credentials the site still boots and renders the seed snapshot read-only — handy
+With no Supabase credentials the site still boots and renders the sample roles read-only — handy
 for checking the UI, useless for tracking anything.
 
 ### Tests
@@ -319,7 +321,7 @@ lib/auth.js             bearer token and session checks
 lib/gate.js             who may sign in (ALLOWED_EMAILS, APP_PASSWORD)
 lib/session.js          Supabase Auth session for the current request
 proxy.js                refreshes the session, sends anyone signed out to /login
-seed/                   the exported snapshot
+seed/                   made-up sample roles and brief for the read-only mode
 supabase/migrations/    schema, RLS, event-log trigger, merge_job() and import_seed()
 tests/                  Vitest: ATS score, fact check, API auth, agent runs
 ```
