@@ -1,5 +1,7 @@
 # Job Hunt HQ
 
+[![CI](https://github.com/harsha-vardhan-dangeti/job-hunt-hq/actions/workflows/ci.yml/badge.svg)](https://github.com/harsha-vardhan-dangeti/job-hunt-hq/actions/workflows/ci.yml)
+
 A private tracker for a Backend + AI / Forward Deployed Engineer job hunt. Next.js App
 Router, Supabase, no client-side framework beyond React. Built to run on Vercel's free tier
 and to be written to by a scheduled agent over a small REST API.
@@ -100,6 +102,27 @@ Or point `.env.local` at your hosted project instead.
 
 With no Supabase credentials the site still boots and renders the seed snapshot read-only — handy
 for checking the UI, useless for tracking anything.
+
+### Tests
+
+```bash
+npm test
+```
+
+Vitest, no database or network needed. The tests cover the rules that keep the agent honest:
+
+- **ATS score** (`tests/ats.test.js`): a keyword the job description asks for counts only when
+  the master resume backs it, so padding a tailored resume with unbacked skills can't raise the
+  score; common English words ("go", "express") aren't taken for Go or Express.
+- **Fact check** (`tests/factcheck.test.js`): every skill, employer, title and number in a
+  tailored resume that the master doesn't contain is flagged, including inflated figures.
+- **API auth** (`tests/auth.test.js`, `tests/api.test.js`): every route returns 401 without the
+  agent's bearer token or an allow-listed session; writes are refused with no database.
+- **Agent runs** (`tests/runs.test.js`): progress reports are validated and clipped, and the
+  "Mark sent" / "Mark applied" changes are the ones the buttons save.
+
+CI (`.github/workflows/ci.yml`) runs the tests, `npm audit` on production dependencies and a
+build with no secrets on every push and pull request.
 
 ---
 
@@ -298,4 +321,5 @@ lib/session.js          Supabase Auth session for the current request
 proxy.js                refreshes the session, sends anyone signed out to /login
 seed/                   the exported snapshot
 supabase/migrations/    schema, RLS, event-log trigger, merge_job() and import_seed()
+tests/                  Vitest: ATS score, fact check, API auth, agent runs
 ```

@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "vitest run"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
@@ -15,5 +16,8 @@
     "react-dom": "19.1.0",
     "server-only": "0.0.1",
     "unpdf": "1.9.1"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }

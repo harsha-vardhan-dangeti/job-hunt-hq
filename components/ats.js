@@ -71,13 +71,19 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 /* Whole-word match: the neighbours can't be letters, digits, + or #. */
 const word = (s) => new RegExp(`(?:^|[^a-z0-9+#])${escape(s)}(?![a-z0-9+#])`, 'g');
 
-const COMPILED = TERMS.map(([name, ...spellings]) => ({
-  name,
-  spellings: [name.toLowerCase(), ...spellings.filter((x) => typeof x === 'string')],
-  tests: [name.toLowerCase(), ...spellings].map((s) =>
-    s instanceof RegExp ? { re: new RegExp(s.source, 'g'), raw: true } : { re: word(s), raw: false },
-  ),
-}));
+/* A term with a RegExp spelling ("Go", "Express") has a name that is also a
+   plain English word, so the RegExp stands in for the name: matching the name
+   in lowercase would count "go to the office" as the Go language. */
+const COMPILED = TERMS.map(([name, ...spellings]) => {
+  const caseSensitive = spellings.some((s) => s instanceof RegExp);
+  return {
+    name,
+    spellings: [name.toLowerCase(), ...spellings.filter((x) => typeof x === 'string')],
+    tests: [...(caseSensitive ? [] : [name.toLowerCase()]), ...spellings].map((s) =>
+      s instanceof RegExp ? { re: new RegExp(s.source, 'g'), raw: true } : { re: word(s), raw: false },
+    ),
+  };
+});
 
 function count(term, raw, lower) {
   let n = 0;
